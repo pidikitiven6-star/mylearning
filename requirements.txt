@@ -9,3 +9,4 @@ aiofiles
 alembic
 pydantic
 typing_extensions
+python-multipart
