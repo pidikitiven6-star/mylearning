@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Benefit Review</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h2>Benefit Applications</h2>
+
+<a href="/admin/dashboard">← Back</a>
+
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Citizen</th>
+        <th>Benefit</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for benefit, citizen in benefits %}
+    <tr>
+        <td>{{ citizen.full_name }} ({{ citizen.email }})</td>
+        <td>{{ benefit.benefit_type }}</td>
+        <td>{{ benefit.status }}</td>
+        <td>
+            {% if benefit.status == "APPLIED" %}
+            <form method="post" action="/admin/benefits/decide">
+                <input type="hidden" name="benefit_id" value="{{ benefit.id }}">
+                <button name="decision" value="APPROVED">Approve</button>
+                <button name="decision" value="REJECTED">Reject</button>
+            </form>
+            {% else %}
+            Decided
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>

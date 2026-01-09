@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Citizen Login</title>
+        <link rel="stylesheet" href="/static/style.css">
+        <style>body{margin:0}</style>
+</head>
+<body>
+    <header class="gov-header">
+        <div class="gov-brand">Government Citizen Services</div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Sign in to your account</h2>
+
+            {% if error %}
+                <div class="flash flash-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="/auth/login" class="form">
+                <label>Email</label>
+                <input type="email" name="email" required>
+
+                <label>Password</label>
+                <input type="password" name="password" required>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary">Login</button>
+                </div>
+            </form>
+
+            <p class="muted">If you do not have an account contact your local office.</p>
+            <p class="muted"><a href="/auth/register">Register as a citizen</a> · <a href="/auth/admin/login">Admin sign in</a></p>
+        </section>
+    </main>
+</body>
+</html>

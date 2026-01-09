@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Documents</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h2>My Uploaded Documents</h2>
+
+<a href="/dashboard">← Back to Dashboard</a>
+<br><br>
+
+<a href="/documents/upload">Upload New Document</a>
+
+<hr>
+
+<ul>
+{% for doc in documents %}
+    <li>
+        {{ doc.filename }}
+        — <a href="/documents/{{ doc.id }}">Download</a>
+    </li>
+{% else %}
+    <li>No documents uploaded</li>
+{% endfor %}
+</ul>
+
+</body>
+</html>

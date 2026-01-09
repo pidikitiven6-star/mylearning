@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Admin - Citizens</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="gov-header">
+  <div class="gov-brand">Government Admin Portal</div>
+  <nav class="top-nav">
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/benefits">Review Benefits</a>
+    <a href="/admin/logout">Logout</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h1>Citizen Registrations</h1>
+    <p class="muted">Review new registrations and activate or suspend accounts.</p>
+
+    <table style="width:100%;border-collapse:collapse;margin-top:12px">
+      <thead>
+        <tr style="text-align:left;border-bottom:1px solid #e6eef6"><th>Full name</th><th>Email</th><th>National ID</th><th>State</th><th>Created</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for c in citizens %}
+        <tr style="border-bottom:1px solid #f3f6f9">
+          <td>{{ c.full_name }}</td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.national_id }}</td>
+          <td><span class="status status-{{ c.state|lower }}">{{ c.state }}</span></td>
+          <td>{{ c.created_at }}</td>
+          <td>
+            <form method="post" action="/admin/citizens/decide" style="display:inline">
+              <input type="hidden" name="citizen_id" value="{{ c.id }}">
+              <input type="text" name="reason" placeholder="Reason (optional)" style="width:220px;margin-right:6px">
+              {% if c.state != 'ACTIVE' %}
+                <button name="action" value="activate" class="button">Activate</button>
+              {% endif %}
+              {% if c.state != 'SUSPENDED' %}
+                <button name="action" value="suspend" class="button">Suspend</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

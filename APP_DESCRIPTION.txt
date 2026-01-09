@@ -1,0 +1,166 @@
+Government Citizen Services Portal — Application Description
+
+Overview
+--------
+This is a realistic, server-rendered government citizen services portal built with FastAPI, SQLAlchemy, and Jinja2 templates. The app is designed to model real-world identity lifecycles, separate trust domains (citizens vs admins), server-side sessions, audit logging, and document/benefit workflows.
+
+Goals
+-----
+- Provide a boring, professional government UI and stable backend.
+- Separate authentication and authorization domains: citizens and admins have distinct identities, sessions, and cookies.
+- Persist sessions server-side and support revocation and expiry.
+- Allow citizen self-registration (immediate activation by default in the current dev setup) and admin management functions.
+- Keep the system intentionally realistic (not fully hardened), suitable for later AppSec review and testing.
+
+Technology Stack
+----------------
+- FastAPI: HTTP server + routing
+- Jinja2: server-side HTML templates
+- SQLAlchemy ORM: database models
+- PostgreSQL (production), SQLite fallback for local development
+- passlib[bcrypt] for password hashing
+- Uvicorn for ASGI server
+
+Project Structure (important files)
+-----------------------------------
+- app/main.py — application bootstrap, static mount, router inclusion, DB table creation on startup
+- app/config.py — environment-driven configuration (DATABASE_URL, SECRET_KEY); falls back to SQLite if DATABASE_URL not set
+- app/database.py — SQLAlchemy engine + session factory; SQLite-friendly connect_args are handled
+- app/models/ — SQLAlchemy models
+  - citizen.py — `Citizen` model (UUID id, national_id, email, full_name, date_of_birth, password_hash, state, is_admin flag removed from admin model)
+  - admin.py — `Admin` model (separate identity for staff)
+  - session.py — `Session` (citizen sessions) and `AdminSession` (admin sessions)
+  - benefit.py, document.py, notification.py, audit.py — domain models and audit log
+- app/services/ — business helpers
+  - auth.py — hashing, authenticate_citizen(), authenticate_admin(), create_session(), create_admin_session()
+  - session.py — get_current_citizen() dependency (reads `citizen_session_id` cookie)
+  - admin.py — get_current_admin() dependency (reads `admin_session_id` cookie)
+- app/routes/ — route groups
+  - auth.py — citizen login/register, admin login
+  - citizen.py — citizen pages (dashboard, profile, logout)
+  - admin.py — admin dashboard, citizen review pages, activate/suspend actions
+  - benefits.py, documents.py, status.py, system.py — other domain routes
+- app/templates/ — Jinja2 templates (login, register, dashboard, admin views)
+- app/static/style.css — neutral government styling
+- scripts/seed_admin.py — developer helper to seed an initial admin account
+- uploads/ — file storage area for uploaded documents (filesystem-based in dev)
+
+Database Schema (summary)
+-------------------------
+- citizens
+  - id (UUID, primary)
+  - national_id (unique)
+  - email (unique)
+  - full_name
+  - date_of_birth
+  - password_hash
+  - state (PENDING | ACTIVE | SUSPENDED | REVOKED)
+  - created_at
+
+- admins
+  - id (UUID)
+  - employee_id (unique)
+  - department
+  - email (unique)
+  - password_hash
+  - clearance_level
+  - active (boolean)
+  - created_at
+
+- sessions
+  - id (UUID)
+  - citizen_id (FK -> citizens.id)
+  - expires_at
+  - created_at
+
+- admin_sessions
+  - id (UUID)
+  - admin_id (FK -> admins.id)
+  - expires_at
+  - created_at
+
+- benefits, documents, notifications, audit_logs — domain-specific tables
+
+Authentication & Session Flows
+------------------------------
+Citizens
+- Registration: POST `/auth/register` (full_name, email, national_id, date_of_birth, password)
+  - In the current dev setup the registration creates a `Citizen` with `state='ACTIVE'` to enable immediate login.
+  - Passwords are hashed with bcrypt via `passlib`.
+- Login: POST `/auth/login` (email, password)
+  - `authenticate_citizen()` verifies credentials; on success, server creates a `Session` row and sets `citizen_session_id` cookie (HttpOnly, SameSite=Lax).
+  - Sessions are stored server-side in `sessions` table and expire after ~8 hours (configurable in `app/services/auth.py`).
+- Logout: GET `/logout` clears `citizen_session_id` cookie.
+
+Admins
+- Admin accounts are not publicly registerable. A dev helper `scripts/seed_admin.py` seeds an initial admin.
+- Admin Login: GET `/auth/admin/login`, POST `/auth/admin/login` submits credentials.
+  - Admin credentials verified by `authenticate_admin()`; on success, `AdminSession` row created and `admin_session_id` cookie set (HttpOnly, SameSite=Lax).
+  - Admin sessions have a shorter lifetime (2 hours) and are stored in `admin_sessions` table.
+- Admin Logout: `/admin/logout` clears `admin_session_id` cookie.
+
+Trust Separation
+----------------
+- Citizens and Admins are separate trust domains with distinct models, session tables, and cookie names (`citizen_session_id` vs `admin_session_id`).
+- Admins are not represented as a flag on `Citizen`. This prevents accidental privilege mixing and models organisational separation.
+- Admin-only routes are under `/admin/*`. Citizen-facing routes are under root-level or `/citizen/*` sections.
+
+Authorization & Audit
+---------------------
+- Authorization checks are performed by dependency functions `get_current_citizen()` and `get_current_admin()` which validate server-side sessions and loaded identities.
+- Admin actions (activate/suspend citizens, decide benefits) create `AuditLog` entries with `actor_id`, `actor_type`, `action`, `target_id`, `created_at`.
+- Audit logs allow reconstructing WHO did WHAT to WHOM.
+
+UI & UX
+------
+- Server-rendered templates (Jinja2) are used for all pages — login, registration, dashboard, admin consoles.
+- Styling follows a neutral government palette with accessible typography and status badges.
+- Minimal JavaScript; forms submit traditionally so behavior is predictable and accessible.
+
+Development ergonomics
+----------------------
+- `app/config.py` reads `DATABASE_URL` from `.env`. If not set, the app falls back to a local SQLite file `gov_app1_dev.db` to simplify local development (no Postgres required).
+- `app/database.py` handles SQLite `connect_args` to work in the threaded dev server.
+- `scripts/seed_admin.py` seeds an admin record for development/testing.
+
+How to run (quick start for dev)
+--------------------------------
+1) Create and activate virtualenv (in WSL):
+   python3 -m venv venv
+   source venv/bin/activate
+2) Install dependencies:
+   pip install --upgrade pip
+   pip install fastapi uvicorn[standard] sqlalchemy psycopg2-binary passlib[bcrypt] python-dotenv jinja2
+   # If you do not have Postgres and want to use SQLite you can skip installing psycopg2-binary.
+3) (Optional) If using PostgreSQL, set `DATABASE_URL` in `.env`.
+4) Create DB tables (if needed):
+   python3 -c "from app.database import Base, engine; Base.metadata.create_all(bind=engine)"
+5) (Optional) Seed an admin for testing:
+   python3 scripts/seed_admin.py --email admin@example.com --employee E001 --password adminpass
+6) Start the app:
+   uvicorn app.main:app --reload --port 5000
+7) Visit in browser:
+   - Citizen register: http://127.0.0.1:5000/auth/register
+   - Citizen login: http://127.0.0.1:5000/auth/login
+   - Admin login: http://127.0.0.1:5000/auth/admin/login
+
+Design decisions & trade-offs
+-----------------------------
+- Separate Admin vs Citizen models: intentional separation for realistic enterprise boundaries and auditability. Admins are not citizens with a flag.
+- Server-side sessions: keeps revocation and expiry simple and observable in DB. Cookies are HttpOnly and SameSite set to Lax for medium security posture.
+- Immediate activation vs manual approval: initial implementation supports immediate activation to simplify testing. Admin approval workflow is implemented and can be toggled to require manual activation.
+- SQLite fallback: pragmatic choice for developer convenience. In production, use PostgreSQL (set `DATABASE_URL`).
+- Not fully hardened: this baseline intentionally preserves realistic imperfections for future AppSec testing (e.g., no global CSRF layer yet, same-site lax cookies, OTP-ready structure but not enforced).
+
+Planned/Recommended Next Steps
+------------------------------
+- Add optional email verification or admin gating to switch between immediate activation and manual approval.
+- Add CSRF protection for form endpoints (or server-side tokens) before production.
+- Add rate-limiting and lockout on failed logins to mitigate brute-force.
+- Add tests for core auth/session flows and basic integration tests for admin actions.
+- Replace the SQLite fallback with proper production DB provisioning and migrations (Alembic already present in repo but migrations should be managed).
+- Consider adding a small notification queue or email integration for admin alerts.
+
+Contact
+-------
+If you want me to export this as another format (README.md, PDF) or to add/remove details, say the format and I will generate it.

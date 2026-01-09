@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Apply for Benefit</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h2>Apply for Government Benefit</h2>
+
+<form method="post" action="/benefits/apply">
+    <label>Benefit Type</label><br><br>
+
+    <select id="benefit_type" name="benefit_type" required>
+        <option value="UNEMPLOYMENT">Unemployment Assistance</option>
+        <option value="HOUSING">Housing Subsidy</option>
+        <option value="EDUCATION">Education Grant</option>
+    </select>
+
+    <div id="limit-warning" style="color:#7a2a2a;margin-top:10px;display:none"></div>
+
+    <br><br>
+    <button id="submit-btn" type="submit">Submit Application</button>
+</form>
+
+<br>
+<a href="/benefits">Back</a>
+
+<script>
+    (function(){
+        const recent = {{ recent_counts|tojson }} || {};
+        const select = document.getElementById('benefit_type');
+        const warn = document.getElementById('limit-warning');
+        const btn = document.getElementById('submit-btn');
+
+        function check(){
+            const v = select.value;
+            const count = recent[v] || 0;
+            if(count > 0){
+                warn.style.display='block';
+                warn.textContent = 'Note: you have applied for this benefit in the past 12 months ('+count+'). UI prevents duplicate applications but API may still accept if bypassed.';
+                btn.disabled = false; // we do not block entirely, just warn (per spec: UI-level check only)
+            } else {
+                warn.style.display='none';
+                btn.disabled = false;
+            }
+        }
+
+        select.addEventListener('change', check);
+        check();
+    })();
+</script>
+
+</body>
+</html>

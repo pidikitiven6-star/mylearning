@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+SQLAlchemy
+psycopg2-binary
+Jinja2
+python-dotenv
+passlib[bcrypt]
+aiofiles
+alembic
+pydantic
+typing_extensions

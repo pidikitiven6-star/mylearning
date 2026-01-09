@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Application Status</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h2>Application Status</h2>
+
+<a href="/dashboard">← Back to Dashboard</a>
+
+<hr>
+
+<h3>Benefits</h3>
+<ul>
+{% for benefit in benefits %}
+    <li>
+        {{ benefit.benefit_type }} — {{ benefit.status }}
+        {% if benefit.decided_at %}
+            (Decided: {{ benefit.decided_at }})
+        {% endif %}
+    </li>
+{% else %}
+    <li>No applications</li>
+{% endfor %}
+</ul>
+
+<hr>
+
+<h3>Notifications</h3>
+<ul>
+{% for note in notifications %}
+    <li>{{ note.message }} — {{ note.created_at }}</li>
+{% else %}
+    <li>No notifications</li>
+{% endfor %}
+</ul>
+
+</body>
+</html>

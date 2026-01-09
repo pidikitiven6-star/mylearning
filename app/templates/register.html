@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Register - Citizen</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="gov-header">
+    <div class="gov-brand">Government Citizen Services</div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Citizen Registration</h2>
+
+      {% if error %}
+        <div class="flash flash-error">{{ error }}</div>
+      {% endif %}
+
+      {% if success %}
+        <div class="flash">{{ success }}</div>
+      {% endif %}
+
+      <form method="post" action="/auth/register" class="form">
+        <label>Full name</label>
+        <input type="text" name="full_name" required>
+
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <label>National ID</label>
+        <input type="text" name="national_id" required>
+
+        <label>Date of birth (YYYY-MM-DD)</label>
+        <input type="text" name="date_of_birth" required>
+
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <div class="form-actions">
+          <button type="submit" class="primary">Register</button>
+        </div>
+      </form>
+
+      <p class="muted">After registration your account will be reviewed by the local office.</p>
+    </section>
+  </main>
+</body>
+</html>

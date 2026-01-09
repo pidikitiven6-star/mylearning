@@ -1,0 +1,53 @@
+:root{
+    --gov-blue: #0b3d91;
+    --gov-dark: #062c4a;
+    --bg: #f3f6f9;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#0070a3;
+}
+
+body{
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    background:var(--bg);
+    margin:0;
+    color:#17202a;
+}
+
+.gov-header{
+    background: linear-gradient(90deg,var(--gov-blue),var(--gov-dark));
+    color:#fff;
+    padding:12px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+.gov-brand{font-weight:600}
+.top-nav a{color:#fff;margin-left:16px;text-decoration:none}
+
+.container{max-width:900px;margin:28px auto;padding:0 16px}
+.card{background:var(--card);padding:20px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+
+h1,h2{color:var(--gov-dark);margin-top:0}
+
+.form{display:flex;flex-direction:column;gap:10px}
+label{font-weight:600}
+input[type="email"],input[type="password"],input[type="text"]{padding:8px;border:1px solid #d1d5db;border-radius:4px}
+
+.form-actions{margin-top:8px}
+.primary{background:var(--accent);color:#fff;border:none;padding:8px 14px;border-radius:4px}
+.button{display:inline-block;padding:8px 12px;background:#e6eef6;border-radius:4px;color:var(--gov-blue);text-decoration:none}
+
+.muted{color:var(--muted);font-size:0.9rem}
+.flash{padding:10px;border-radius:4px;margin-bottom:10px}
+.flash-error{background:#fdecea;color:#611a15;border:1px solid #f5c6c3}
+
+.services{list-style:none;padding:0}
+.services li{padding:6px 0}
+
+.status{display:inline-block;padding:4px 8px;border-radius:999px;font-weight:600;font-size:0.85rem}
+.status-active{background:#e6f4ea;color:#0b6629}
+.status-suspended{background:#fff3cd;color:#614700}
+.status-applied{background:#eaf4ff;color:#0b4a7a}
+
+@media(min-width:700px){.container{padding:0}}

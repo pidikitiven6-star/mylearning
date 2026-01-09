@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="gov-header">
+    <div class="gov-brand">Government Citizen Services — Admin</div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Admin sign in</h2>
+
+      {% if error %}
+        <div class="flash flash-error">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="/auth/admin/login" class="form">
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <div class="form-actions">
+          <button type="submit" class="primary">Sign in</button>
+        </div>
+      </form>
+
+      <p class="muted">Admin accounts are provisioned by internal IT. Do not share credentials.</p>
+    </section>
+  </main>
+</body>
+</html>

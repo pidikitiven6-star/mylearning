@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Benefits</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h2>My Benefit Applications</h2>
+
+<a href="/dashboard">← Back to Dashboard</a>
+<br><br>
+
+<a href="/benefits/apply">Apply for a New Benefit</a>
+
+<hr>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Type</th>
+        <th>Status</th>
+        <th>Applied At</th>
+    </tr>
+
+    {% for benefit in benefits %}
+    <tr>
+        <td>{{ benefit.benefit_type }}</td>
+        <td>{{ benefit.status }}</td>
+        <td>{{ benefit.applied_at }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="3">No benefits applied yet</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
